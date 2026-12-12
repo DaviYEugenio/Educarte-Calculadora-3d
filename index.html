@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custo de impressão 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+[hidden] { display: none !important; }
+body { margin: 0; }
+.foot { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.82rem; }
+.foot label.link { display: inline-block; }
+/* Layout: duas abas (Impressões, Filamentos); em cada uma, formulário à esquerda e lista à direita, empilhados no celular. */
+:root {
+  --bg: #f2f5f6;
+  --surface: #ffffff;
+  --surface-2: #e8eff1;
+  --line: #d2dce0;
+  --fg: #12202a;
+  --muted: #566e7c;
+  --accent: #0b7a86;
+  --accent-fg: #ffffff;
+  --accent-soft: #d5edf0;
+  --danger: #b3261e;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d171d;
+    --surface: #142229;
+    --surface-2: #1b2d36;
+    --line: #27414c;
+    --fg: #e4eef2;
+    --muted: #8fa9b5;
+    --accent: #3cc3cf;
+    --accent-fg: #04262a;
+    --accent-soft: #12383f;
+    --danger: #ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d171d;
+  --surface: #142229;
+  --surface-2: #1b2d36;
+  --line: #27414c;
+  --fg: #e4eef2;
+  --muted: #8fa9b5;
+  --accent: #3cc3cf;
+  --accent-fg: #04262a;
+  --accent-soft: #12383f;
+  --danger: #ff8a80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 1140px; margin: 0 auto; }
+h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
+button, input, select { font: inherit; color: inherit; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+header.top { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; }
+header.top svg { flex: none; color: var(--accent); }
+header.top h1 { font-size: 1.35rem; letter-spacing: -0.01em; }
+header.top p { margin: 0; color: var(--muted); font-size: 0.85rem; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+.tab { background: none; border: 0; padding: 10px 14px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab:hover { color: var(--fg); }
+.tab[aria-selected="true"] { color: var(--fg); font-weight: 600; border-bottom-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 880px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.panel h2 { font-size: 1rem; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.02em; }
+.field input, .field select {
+  width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--fg);
+}
+.field input[type="color"] { padding: 2px; height: 38px; cursor: pointer; }
+.field .unit { position: relative; }
+.field .unit input { padding-right: 34px; }
+.field .unit span { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.8rem; pointer-events: none; }
+
+.btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); border-radius: 6px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+.btn:hover { filter: brightness(1.06); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); font-weight: 500; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.link { background: none; border: 0; padding: 2px 4px; color: var(--accent); cursor: pointer; font-size: 0.85rem; }
+.link:hover { text-decoration: underline; }
+.link.danger { color: var(--danger); }
+
+.calc { margin: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
+.calc > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 12px; }
+.calc > div + div { border-top: 1px solid var(--line); }
+.calc dt { margin: 0; min-width: 0; }
+.calc dt small { display: block; color: var(--muted); font-size: 0.75rem; font-family: var(--font-mono); overflow-wrap: anywhere; }
+.calc dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+.calc .total { background: var(--accent-soft); border-radius: 0 0 7px 7px; }
+.calc .total dt { font-weight: 600; }
+.calc .total dd { font-size: 1.5rem; font-weight: 500; color: var(--accent); }
+.rate { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); }
+.rate input { width: 84px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font-family: var(--font-mono); }
+
+.msg { min-height: 1.2em; font-size: 0.85rem; color: var(--danger); margin: 0; }
+.notice { border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; margin-bottom: 16px; }
+.hint { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.empty { border: 1px dashed var(--line); border-radius: 10px; padding: 28px 18px; text-align: center; color: var(--muted); }
+
+.listhead { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.listhead h2 { font-size: 1rem; }
+.search { width: min(100%, 260px); padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.summary { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 12px; padding: 0; font-size: 0.85rem; color: var(--muted); }
+.summary div { display: flex; gap: 6px; }
+.summary dt { margin: 0; }
+.summary dd { margin: 0; color: var(--fg); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+th { text-align: left; font-weight: 500; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; background: var(--surface-2); white-space: nowrap; }
+td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+th.r, td.r { text-align: right; }
+td.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.tot { font-weight: 600; color: var(--accent); }
+td .sub { color: var(--muted); font-size: 0.8rem; }
+td.act { white-space: nowrap; }
+
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); vertical-align: -1px; margin-right: 6px; }
+.dot { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--surface) 35%, transparent); }
+
+.fil { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--line); }
+.fil:first-child { border-top: 0; }
+.fil .spool { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; }
+.fil .spool i { width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); display: block; }
+.fil .name { font-weight: 600; overflow-wrap: anywhere; }
+.fil .meta { color: var(--muted); font-size: 0.82rem; }
+.fil .pg { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.fil .pg small { display: block; color: var(--muted); font-size: 0.74rem; font-family: var(--font-sans); }
+.fil .rowact { grid-column: 2 / 4; }
+.fillist { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+
+.items { display: flex; flex-direction: column; gap: 8px; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) 116px auto; gap: 8px; align-items: center; }
+.item .i-rm { font-size: 1.25rem; line-height: 1; padding: 4px 8px; }
+@media (max-width: 420px) { .item { grid-template-columns: minmax(0, 1fr) 96px auto; } }
+
+@media (max-width: 480px) { .grid2.keep { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+      <circle cx="17" cy="17" r="14" stroke="currentColor" stroke-width="2.5" fill="none"/>
+      <circle cx="17" cy="17" r="8" stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.55"/>
+      <circle cx="17" cy="17" r="3" fill="currentColor"/>
+    </svg>
+    <div>
+      <h1>Custo de impressão 3D</h1>
+      <p>Filamento por grama mais energia por hora, para cada peça.</p>
+    </div>
+  </header>
+
+  <div id="status" class="notice" hidden></div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-impressoes" aria-selected="true" aria-controls="view-impressoes" type="button">Impressões</button>
+    <button class="tab" role="tab" id="tab-filamentos" aria-selected="false" aria-controls="view-filamentos" type="button">Filamentos</button>
+  </div>
+
+  <!-- IMPRESSÕES -->
+  <section id="view-impressoes" role="tabpanel" aria-labelledby="tab-impressoes">
+    <div class="cols">
+      <form id="print-form" class="panel" novalidate>
+        <h2 id="print-form-title">Nova impressão</h2>
+        <div class="field">
+          <label for="p-product">Nome do produto</label>
+          <input id="p-product" type="text" autocomplete="off" placeholder="Ex.: Suporte de headset">
+        </div>
+        <div class="field">
+          <label for="p-client">Nome do cliente</label>
+          <input id="p-client" type="text" autocomplete="off" placeholder="Ex.: Mariana Costa">
+        </div>
+        <div class="field">
+          <label id="p-items-label">Filamentos usados</label>
+          <div id="p-items" class="items" role="group" aria-labelledby="p-items-label"></div>
+          <p id="p-fil-hint" class="hint" hidden>Cadastre um filamento na aba Filamentos para calcular o custo.</p>
+          <div><button type="button" class="link" id="p-add">+ Adicionar outro filamento</button></div>
+        </div>
+        <div class="field">
+          <label for="p-date">Data</label>
+          <input id="p-date" type="date">
+        </div>
+        <div class="grid2 keep">
+          <div class="field">
+            <label for="p-h">Horas</label>
+            <div class="unit"><input id="p-h" class="num" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><span>h</span></div>
+          </div>
+          <div class="field">
+            <label for="p-m">Minutos</label>
+            <div class="unit"><input id="p-m" class="num" type="number" min="0" max="59" step="1" inputmode="numeric" placeholder="0"><span>min</span></div>
+          </div>
+        </div>
+
+        <dl class="calc" id="calc" aria-live="polite"></dl>
+        <div class="rate">
+          <span id="rate-label">Energia automática: R$ 0,20 por hora</span>
+          <button type="button" class="link" id="rate-edit">alterar</button>
+          <span id="rate-box" hidden>
+            <label for="rate-input" class="hint">R$/h</label>
+            <input id="rate-input" type="text" inputmode="decimal">
+            <button type="button" class="link" id="rate-save">salvar</button>
+          </span>
+        </div>
+
+        <p id="p-msg" class="msg" role="alert"></p>
+        <div class="actions">
+          <button class="btn" type="submit" id="p-submit">Registrar impressão</button>
+          <button class="btn ghost" type="button" id="p-cancel" hidden>Cancelar edição</button>
+        </div>
+      </form>
+
+      <div>
+        <div class="listhead">
+          <h2>Histórico</h2>
+          <input id="p-search" class="search" type="search" placeholder="Buscar produto ou cliente" aria-label="Buscar produto ou cliente">
+        </div>
+        <dl class="summary" id="p-summary"></dl>
+        <div id="p-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILAMENTOS -->
+  <section id="view-filamentos" role="tabpanel" aria-labelledby="tab-filamentos" hidden>
+    <div class="cols">
+      <form id="fil-form" class="panel" novalidate>
+        <h2 id="fil-form-title">Novo filamento</h2>
+        <div class="field">
+          <label for="f-name">Nome</label>
+          <input id="f-name" type="text" autocomplete="off" placeholder="Ex.: Preto fosco">
+        </div>
+        <div class="grid2 keep">
+          <div class="field">
+            <label for="f-material">Material</label>
+            <input id="f-material" type="text" list="materials" autocomplete="off" placeholder="PLA">
+            <datalist id="materials"><option value="PLA"><option value="PLA+"><option value="PETG"><option value="ABS"><option value="ASA"><option value="TPU"><option value="Nylon"></datalist>
+          </div>
+          <div class="field">
+            <label for="f-color">Cor</label>
+            <input id="f-color" type="color" value="#1f2933">
+          </div>
+        </div>
+        <div class="grid2 keep">
+          <div class="field">
+            <label for="f-price">Preço do rolo</label>
+            <div class="unit"><input id="f-price" class="num" type="text" inputmode="decimal" placeholder="0,00" style="padding-left:32px"><span style="left:10px;right:auto">R$</span></div>
+          </div>
+          <div class="field">
+            <label for="f-weight">Peso do rolo</label>
+            <div class="unit"><input id="f-weight" class="num" type="text" inputmode="decimal" value="1000"><span>g</span></div>
+          </div>
+        </div>
+        <dl class="calc">
+          <div class="total">
+            <dt>Preço por grama</dt>
+            <dd id="f-pg">R$ 0,0000</dd>
+          </div>
+        </dl>
+        <p id="f-msg" class="msg" role="alert"></p>
+        <div class="actions">
+          <button class="btn" type="submit" id="f-submit">Cadastrar filamento</button>
+          <button class="btn ghost" type="button" id="f-cancel" hidden>Cancelar edição</button>
+        </div>
+      </form>
+
+      <div>
+        <div class="listhead"><h2>Filamentos cadastrados</h2></div>
+        <div id="f-list"></div>
+      </div>
+    </div>
+  </section>
+  <footer class="foot">
+    <span id="file-state">Arquivo JSON: não conectado. Os dados ficam salvos neste navegador.</span>
+    <button type="button" class="link" id="file-reconnect" hidden>Reconectar arquivo</button>
+    <button type="button" class="link" id="file-open">Conectar data.json</button>
+    <button type="button" class="link" id="file-new">Criar arquivo</button>
+    <button type="button" class="link" id="bk-export">Baixar data.json</button>
+    <label class="link" for="bk-file">Importar .json (substitui os dados atuais)</label>
+    <input type="file" id="bk-file" accept="application/json,.json" hidden>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var DEFAULT_RATE = 0.20;
+
+  // ---------- helpers ----------
+  var BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  var BRL4 = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  var NUM = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+  function $(s) { return document.querySelector(s); }
+  function el(tag, props) {
+    var e = document.createElement(tag);
+    props = props || {};
+    Object.keys(props).forEach(function (k) {
+      var v = props[k];
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, "");
+      else if (v !== false && v != null) e.setAttribute(k, v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var kids = [].concat(arguments[i]);
+      for (var j = 0; j < kids.length; j++) {
+        var kid = kids[j];
+        if (kid == null || kid === false) continue;
+        e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+      }
+    }
+    return e;
+  }
+  function parseNum(v) {
+    var s = String(v == null ? "" : v).trim().replace(/\s/g, "").replace(/^R\$/i, "");
+    if (!s) return NaN;
+    if (s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", ".");
+    var n = Number(s);
+    return isFinite(n) ? n : NaN;
+  }
+  function intVal(v) { var n = parseInt(v, 10); return isFinite(n) && n > 0 ? n : 0; }
+  function safeColor(c) { return /^#[0-9a-f]{6}$/i.test(c || "") ? c : "#888888"; }
+  function todayStr() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function fmtDate(s) { var p = String(s || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : "—"; }
+  function fmtDur(h, m) { return h + "h " + String(m).padStart(2, "0") + "min"; }
+  function normTime(h, m) { var t = h * 60 + m; return { h: Math.floor(t / 60), m: t % 60, hours: t / 60 }; }
+  function delButton(onConfirm) {
+    var armed = false, t;
+    var b = el("button", { class: "link danger", type: "button", text: "Excluir" });
+    b.addEventListener("click", function () {
+      if (!armed) {
+        armed = true; b.textContent = "Confirmar exclusão";
+        t = setTimeout(function () { armed = false; b.textContent = "Excluir"; }, 4000);
+      } else { clearTimeout(t); onConfirm(); }
+    });
+    return b;
+  }
+
+  // ---------- state ----------
+  var db = null;
+  var filaments = [], prints = [];
+  var energyRate = DEFAULT_RATE;
+  var loaded = { fil: false, pr: false };
+  var editingFil = null, editingPrint = null;
+  var dateTouched = false;
+  var busy = false;
+
+  // ---------- tabs ----------
+  var views = { impressoes: $("#view-impressoes"), filamentos: $("#view-filamentos") };
+  var tabs = { impressoes: $("#tab-impressoes"), filamentos: $("#tab-filamentos") };
+  function showTab(name) {
+    if (!views[name]) name = "impressoes";
+    Object.keys(views).forEach(function (k) {
+      views[k].hidden = k !== name;
+      tabs[k].setAttribute("aria-selected", k === name ? "true" : "false");
+    });
+  }
+  Object.keys(tabs).forEach(function (k) {
+    tabs[k].addEventListener("click", function () { showTab(k); try { history.replaceState(null, "", "#" + k); } catch (e) { location.hash = k; } });
+  });
+  window.addEventListener("hashchange", function () { showTab(location.hash.replace("#", "")); });
+  showTab(location.hash.replace("#", ""));
+
+  function setStatus(text) {
+    var s = $("#status");
+    if (!text) { s.hidden = true; s.textContent = ""; return; }
+    s.hidden = false; s.textContent = text;
+  }
+
+  // ---------- calculation ----------
+  function pricePerG(f) { return f && f.weight > 0 ? f.price / f.weight : 0; }
+  function itemsOf(p) {
+    if (Array.isArray(p.items) && p.items.length) return p.items;
+    if (p.grams > 0) return [{ filamentId: p.filamentId, name: p.filamentName, material: p.material, color: p.color, grams: p.grams, pricePerG: p.pricePerG, cost: p.costFilament }];
+    return [];
+  }
+  function readItems() {
+    var rows = $("#p-items").children, out = [];
+    for (var i = 0; i < rows.length; i++) {
+      (function (row) {
+        var id = row.querySelector(".i-fil").value;
+        out.push({
+          row: row, filamentId: id,
+          grams: parseNum(row.querySelector(".i-g").value),
+          fil: filaments.find(function (f) { return f.id === id; }) || null
+        });
+      })(rows[i]);
+    }
+    return out;
+  }
+  function calcLine(label, note, value, cls) {
+    return el("div", cls ? { class: cls } : {}, el("dt", {}, label, note ? el("small", { text: note }) : null), el("dd", { text: value }));
+  }
+  function updateCalc() {
+    var items = readItems();
+    var t = normTime(intVal($("#p-h").value), intVal($("#p-m").value));
+    var dl = $("#calc"); dl.textContent = "";
+    var costF = 0;
+    items.forEach(function (it) {
+      var g = it.grams > 0 ? it.grams : 0, pg = pricePerG(it.fil), c = g * pg;
+      costF += c;
+      dl.append(calcLine(it.fil ? it.fil.name : "Filamento", NUM.format(g) + " g × " + BRL4.format(pg) + "/g", BRL.format(c)));
+    });
+    var costE = t.hours * energyRate;
+    dl.append(calcLine("Energia", fmtDur(t.h, t.m) + " × " + BRL.format(energyRate) + "/h", BRL.format(costE)));
+    dl.append(calcLine("Custo total", "", BRL.format(costF + costE), "total"));
+  }
+  function updateRateLabel() {
+    $("#rate-label").textContent = "Energia automática: " + BRL.format(energyRate) + " por hora";
+    updateCalc();
+  }
+  ["#p-h", "#p-m"].forEach(function (s) { $(s).addEventListener("input", updateCalc); });
+  $("#p-date").addEventListener("input", function () { dateTouched = true; });
+
+  // energy rate edit
+  $("#rate-edit").addEventListener("click", function () {
+    var box = $("#rate-box");
+    box.hidden = !box.hidden;
+    if (!box.hidden) { $("#rate-input").value = String(energyRate).replace(".", ","); $("#rate-input").focus(); }
+  });
+  $("#rate-save").addEventListener("click", async function () {
+    var v = parseNum($("#rate-input").value);
+    if (!(v >= 0)) { $("#p-msg").textContent = "Informe um valor válido para a energia por hora."; return; }
+    $("#p-msg").textContent = "";
+    energyRate = v; updateRateLabel(); $("#rate-box").hidden = true;
+    if (db) { try { await db.doc("settings/config").set({ energyRate: v }); } catch (e) { setStatus("Não foi possível salvar o valor da energia."); } }
+  });
+
+  // ---------- print form ----------
+  function fillSelect(sel, preferred) {
+    var prev = preferred || sel.value;
+    sel.textContent = "";
+    if (!filaments.length) {
+      sel.append(el("option", { value: "", text: "Nenhum filamento cadastrado" }));
+      sel.disabled = true;
+      return;
+    }
+    sel.disabled = false;
+    filaments.forEach(function (f) {
+      sel.append(el("option", { value: f.id, text: f.name + (f.material ? " · " + f.material : "") + " · " + BRL4.format(pricePerG(f)) + "/g" }));
+    });
+    if (filaments.some(function (f) { return f.id === prev; })) sel.value = prev;
+  }
+  function syncRemoveButtons() {
+    var rows = $("#p-items").children;
+    for (var i = 0; i < rows.length; i++) rows[i].querySelector(".i-rm").hidden = rows.length < 2;
+  }
+  function addItemRow(filamentId, grams) {
+    var sel = el("select", { class: "i-fil", "aria-label": "Filamento" });
+    var inp = el("input", { class: "i-g num", type: "text", inputmode: "decimal", placeholder: "0", "aria-label": "Gramas usadas" });
+    var rm = el("button", { class: "link danger i-rm", type: "button", "aria-label": "Remover filamento", text: "×" });
+    var row = el("div", { class: "item" }, sel, el("div", { class: "unit" }, inp, el("span", { text: "g" })), rm);
+    fillSelect(sel, filamentId);
+    if (grams > 0) inp.value = String(grams).replace(".", ",");
+    sel.addEventListener("change", updateCalc);
+    inp.addEventListener("input", updateCalc);
+    rm.addEventListener("click", function () { row.remove(); syncRemoveButtons(); updateCalc(); });
+    $("#p-items").append(row);
+    syncRemoveButtons();
+    return row;
+  }
+  $("#p-add").addEventListener("click", function () {
+    var used = readItems().map(function (i) { return i.filamentId; });
+    var next = filaments.find(function (f) { return used.indexOf(f.id) < 0; });
+    var row = addItemRow(next ? next.id : null, 0);
+    updateCalc();
+    row.querySelector(".i-g").focus();
+  });
+
+  function renderFilSelect() {
+    var rows = $("#p-items").children;
+    for (var i = 0; i < rows.length; i++) fillSelect(rows[i].querySelector(".i-fil"));
+    $("#p-fil-hint").hidden = filaments.length > 0;
+    updateCalc();
+  }
+
+  function resetPrintForm() {
+    editingPrint = null; dateTouched = false;
+    $("#p-product").value = ""; $("#p-client").value = "";
+    $("#p-items").textContent = ""; addItemRow(null, 0);
+    $("#p-h").value = ""; $("#p-m").value = "";
+    $("#p-date").value = todayStr();
+    $("#print-form-title").textContent = "Nova impressão";
+    $("#p-submit").textContent = "Registrar impressão";
+    $("#p-cancel").hidden = true;
+    $("#p-msg").textContent = "";
+    updateCalc();
+  }
+  $("#p-cancel").addEventListener("click", resetPrintForm);
+
+  function startEditPrint(p) {
+    editingPrint = p.id; dateTouched = true;
+    $("#p-product").value = p.product || ""; $("#p-client").value = p.client || "";
+    var its = itemsOf(p), missing = false;
+    $("#p-items").textContent = "";
+    if (!its.length) addItemRow(null, 0);
+    its.forEach(function (it) {
+      if (!filaments.some(function (f) { return f.id === it.filamentId; })) missing = true;
+      addItemRow(it.filamentId, it.grams);
+    });
+    $("#p-h").value = p.hours || ""; $("#p-m").value = p.minutes || "";
+    $("#p-date").value = p.date || todayStr();
+    $("#print-form-title").textContent = "Editar impressão";
+    $("#p-submit").textContent = "Salvar alterações";
+    $("#p-cancel").hidden = false;
+    $("#p-msg").textContent = missing ? "Um dos filamentos desta impressão foi removido. Confira os filamentos escolhidos." : "";
+    updateCalc();
+    $("#print-form").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  $("#print-form").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var msg = $("#p-msg"); msg.textContent = "";
+    var product = $("#p-product").value.trim(), client = $("#p-client").value.trim();
+    var items = readItems();
+    var t = normTime(intVal($("#p-h").value), intVal($("#p-m").value));
+    if (!product) { msg.textContent = "Informe o nome do produto."; $("#p-product").focus(); return; }
+    if (!client) { msg.textContent = "Informe o nome do cliente."; $("#p-client").focus(); return; }
+    if (!items.length || items.some(function (i) { return !i.fil; })) { msg.textContent = "Cadastre e escolha um filamento."; return; }
+    for (var k = 0; k < items.length; k++) {
+      if (!(items[k].grams > 0)) {
+        msg.textContent = items.length > 1 ? "Informe as gramas do filamento " + (k + 1) + "." : "Informe quantas gramas de filamento a peça usou.";
+        items[k].row.querySelector(".i-g").focus();
+        return;
+      }
+    }
+    if (!(t.hours > 0)) { msg.textContent = "Informe o tempo de impressão em horas e minutos."; $("#p-h").focus(); return; }
+    if (!db) { msg.textContent = "O armazenamento não está disponível nesta visualização, então nada pode ser salvo."; return; }
+
+    var totalG = 0, costF = 0;
+    var list = items.map(function (it) {
+      var pg = pricePerG(it.fil), c = it.grams * pg;
+      totalG += it.grams; costF += c;
+      return { filamentId: it.fil.id, name: it.fil.name, material: it.fil.material || "", color: it.fil.color || "", grams: it.grams, pricePerG: pg, cost: c };
+    });
+    var costE = t.hours * energyRate;
+    var date = (dateTouched && $("#p-date").value) ? $("#p-date").value : todayStr();
+    var data = {
+      product: product, client: client,
+      items: list, grams: totalG, hours: t.h, minutes: t.m,
+      energyRate: energyRate,
+      costFilament: costF, costEnergy: costE, total: costF + costE,
+      date: date
+    };
+    busy = true; $("#p-submit").disabled = true;
+    try {
+      if (editingPrint) {
+        var prev = prints.find(function (x) { return x.id === editingPrint; });
+        data.createdAt = prev ? prev.createdAt : Date.now();
+        await db.doc("prints/" + editingPrint).set(data);
+      } else {
+        data.createdAt = Date.now();
+        await db.collection("prints").add(data);
+      }
+      resetPrintForm();
+    } catch (e) {
+      msg.textContent = "Não foi possível salvar a impressão. Tente novamente.";
+    } finally { busy = false; $("#p-submit").disabled = false; }
+  });
+
+  // ---------- print list ----------
+  $("#p-search").addEventListener("input", renderPrints);
+
+  function renderPrints() {
+    var host = $("#p-list"), sum = $("#p-summary");
+    host.textContent = ""; sum.textContent = "";
+    if (!loaded.pr) { host.append(el("p", { class: "hint", text: "Carregando histórico…" })); return; }
+    var q = $("#p-search").value.trim().toLowerCase();
+    var rows = prints.filter(function (p) {
+      return !q || (p.product || "").toLowerCase().indexOf(q) >= 0 || (p.client || "").toLowerCase().indexOf(q) >= 0;
+    });
+    if (!prints.length) {
+      host.append(el("div", { class: "empty", text: "Nenhuma impressão registrada ainda. Preencha o formulário para registrar a primeira." }));
+      return;
+    }
+    if (!rows.length) { host.append(el("div", { class: "empty", text: "Nenhum resultado para essa busca." })); return; }
+
+    var totalCost = 0, totalG = 0, totalMin = 0;
+    rows.forEach(function (p) { totalCost += p.total || 0; totalG += p.grams || 0; totalMin += (p.hours || 0) * 60 + (p.minutes || 0); });
+    var tt = normTime(0, totalMin);
+    [["Impressões", String(rows.length)], ["Filamento", NUM.format(totalG) + " g"], ["Tempo", fmtDur(tt.h, tt.m)], ["Custo total", BRL.format(totalCost)]].forEach(function (x) {
+      sum.append(el("div", {}, el("dt", { text: x[0] }), el("dd", { text: x[1] })));
+    });
+
+    var head = el("tr", {}, ["Data", "Produto", "Cliente", "Filamentos"].map(function (h) { return el("th", { text: h }); }),
+      ["Tempo", "Custo fil.", "Energia", "Total"].map(function (h) { return el("th", { class: "r", text: h }); }),
+      el("th", { text: "" }));
+    var body = el("tbody");
+    rows.forEach(function (p) {
+      body.append(el("tr", {},
+        el("td", { class: "mono", text: fmtDate(p.date) }),
+        el("td", {}, p.product),
+        el("td", {}, p.client),
+        el("td", {}, itemsOf(p).map(function (it) {
+          return el("div", { style: "white-space:nowrap" }, el("span", { class: "dot", style: "background:" + safeColor(it.color) }), it.name || "—",
+            el("span", { class: "sub", text: " · " + (it.material ? it.material + " · " : "") + NUM.format(it.grams || 0) + " g" }));
+        })),
+        el("td", { class: "mono r", text: fmtDur(p.hours || 0, p.minutes || 0) }),
+        el("td", { class: "mono r", text: BRL.format(p.costFilament || 0) }),
+        el("td", { class: "mono r", text: BRL.format(p.costEnergy || 0) }),
+        el("td", { class: "mono r tot", text: BRL.format(p.total || 0) }),
+        el("td", { class: "act" },
+          el("button", { class: "link", type: "button", text: "Editar", onclick: function () { startEditPrint(p); } }),
+          delButton(async function () {
+            try { await db.doc("prints/" + p.id).delete(); if (editingPrint === p.id) resetPrintForm(); }
+            catch (e) { setStatus("Não foi possível excluir a impressão."); }
+          }))
+      ));
+    });
+    host.append(el("div", { class: "tablewrap" }, el("table", {}, el("thead", {}, head), body)));
+  }
+
+  // ---------- filament form ----------
+  function updateFilPreview() {
+    var price = parseNum($("#f-price").value), w = parseNum($("#f-weight").value);
+    $("#f-pg").textContent = BRL4.format(price > 0 && w > 0 ? price / w : 0);
+  }
+  ["#f-price", "#f-weight"].forEach(function (s) { $(s).addEventListener("input", updateFilPreview); });
+
+  function resetFilForm() {
+    editingFil = null;
+    $("#f-name").value = ""; $("#f-material").value = ""; $("#f-color").value = "#1f2933";
+    $("#f-price").value = ""; $("#f-weight").value = "1000";
+    $("#fil-form-title").textContent = "Novo filamento";
+    $("#f-submit").textContent = "Cadastrar filamento";
+    $("#f-cancel").hidden = true; $("#f-msg").textContent = "";
+    updateFilPreview();
+  }
+  $("#f-cancel").addEventListener("click", resetFilForm);
+
+  function startEditFil(f) {
+    editingFil = f.id;
+    $("#f-name").value = f.name || ""; $("#f-material").value = f.material || "";
+    $("#f-color").value = safeColor(f.color);
+    $("#f-price").value = String(f.price).replace(".", ","); $("#f-weight").value = String(f.weight).replace(".", ",");
+    $("#fil-form-title").textContent = "Editar filamento";
+    $("#f-submit").textContent = "Salvar alterações";
+    $("#f-cancel").hidden = false; $("#f-msg").textContent = "";
+    updateFilPreview();
+    $("#fil-form").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  $("#fil-form").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var msg = $("#f-msg"); msg.textContent = "";
+    var name = $("#f-name").value.trim();
+    var price = parseNum($("#f-price").value), weight = parseNum($("#f-weight").value);
+    if (!name) { msg.textContent = "Informe o nome do filamento."; $("#f-name").focus(); return; }
+    if (!(price > 0)) { msg.textContent = "Informe o preço do rolo."; $("#f-price").focus(); return; }
+    if (!(weight > 0)) { msg.textContent = "Informe o peso do rolo em gramas."; $("#f-weight").focus(); return; }
+    if (!db) { msg.textContent = "O armazenamento não está disponível nesta visualização, então nada pode ser salvo."; return; }
+    var data = { name: name, material: $("#f-material").value.trim(), color: safeColor($("#f-color").value), price: price, weight: weight };
+    busy = true; $("#f-submit").disabled = true;
+    try {
+      if (editingFil) {
+        var prev = filaments.find(function (x) { return x.id === editingFil; });
+        data.createdAt = prev ? prev.createdAt : Date.now();
+        await db.doc("filaments/" + editingFil).set(data);
+      } else {
+        data.createdAt = Date.now();
+        await db.collection("filaments").add(data);
+      }
+      resetFilForm();
+    } catch (e) {
+      msg.textContent = "Não foi possível salvar o filamento. Tente novamente.";
+    } finally { busy = false; $("#f-submit").disabled = false; }
+  });
+
+  function renderFilaments() {
+    var host = $("#f-list"); host.textContent = "";
+    if (!loaded.fil) { host.append(el("p", { class: "hint", text: "Carregando filamentos…" })); return; }
+    if (!filaments.length) {
+      host.append(el("div", { class: "empty", text: "Nenhum filamento cadastrado. Adicione o primeiro com o nome, o preço do rolo e o peso." }));
+      return;
+    }
+    var list = el("div", { class: "fillist" });
+    filaments.forEach(function (f) {
+      var spool = el("div", { class: "spool", style: "background:" + safeColor(f.color) }, el("i"));
+      list.append(el("div", { class: "fil" },
+        spool,
+        el("div", {}, el("div", { class: "name", text: f.name }),
+          el("div", { class: "meta", text: (f.material ? f.material + " · " : "") + "rolo de " + NUM.format(f.weight) + " g por " + BRL.format(f.price) })),
+        el("div", { class: "pg" }, BRL4.format(pricePerG(f)), el("small", { text: "por grama" })),
+        el("div", { class: "rowact" },
+          el("button", { class: "link", type: "button", text: "Editar", onclick: function () { startEditFil(f); } }),
+          delButton(async function () {
+            try { await db.doc("filaments/" + f.id).delete(); if (editingFil === f.id) resetFilForm(); }
+            catch (e) { setStatus("Não foi possível excluir o filamento."); }
+          }))
+      ));
+    });
+    host.append(list);
+  }
+
+  // ---------- data ----------
+  function startSubscriptions() {
+    var timer = setTimeout(function () {
+      if (!loaded.fil || !loaded.pr) setStatus("Ainda não foi possível carregar os dados salvos. Verifique a conexão.");
+    }, 10000);
+    function done() { if (loaded.fil && loaded.pr) { clearTimeout(timer); setStatus(""); } }
+    function fail() { clearTimeout(timer); setStatus("Não foi possível acessar os dados salvos."); }
+
+    db.collection("filaments").onSnapshot(function (snap) {
+      filaments = snap.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; })
+        .sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR"); });
+      loaded.fil = true; renderFilSelect(); renderFilaments(); done();
+    }, fail);
+
+    db.collection("prints").orderBy("createdAt", "desc").limit(1000).onSnapshot(function (snap) {
+      prints = snap.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; });
+      loaded.pr = true; renderPrints(); done();
+    }, fail);
+
+    db.doc("settings/config").onSnapshot(function (snap) {
+      var d = snap.exists ? snap.data() : null;
+      var r = d && typeof d.energyRate === "number" && d.energyRate >= 0 ? d.energyRate : DEFAULT_RATE;
+      if (r !== energyRate) { energyRate = r; updateRateLabel(); }
+    }, function () {});
+  }
+
+  // ---------- armazenamento em listas (data.json) ----------
+  var STORE_KEY = "custo3d-v2", OLD_KEY = "custo3d-v1";
+  var DATA = { filaments: [], prints: [], settings: { energyRate: DEFAULT_RATE } };
+  var localListeners = [];
+  var fileHandle = null, pendingHandle = null, writeChain = Promise.resolve();
+  var PICK = [{ description: "JSON", accept: { "application/json": [".json"] } }];
+  var FS = "showOpenFilePicker" in window && "showSaveFilePicker" in window;
+
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function ensureId(o) { if (!o.id) o.id = newId(); }
+  function toArr(x) {
+    if (Array.isArray(x)) return x.filter(function (o) { return o && typeof o === "object"; });
+    if (x && typeof x === "object") return Object.keys(x).map(function (id) { return Object.assign({ id: id }, x[id]); });
+    return [];
+  }
+  // aceita o formato novo (listas) e o antigo (objetos por id)
+  function normalize(d) {
+    if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+    if (d.filaments === undefined && d.prints === undefined) return null;
+    var set = d.settings && typeof d.settings === "object" ? d.settings : {};
+    if (set.config && typeof set.config === "object") set = set.config;
+    var rate = typeof set.energyRate === "number" && set.energyRate >= 0 ? set.energyRate : DEFAULT_RATE;
+    var out = { filaments: toArr(d.filaments), prints: toArr(d.prints), settings: { energyRate: rate } };
+    out.filaments.forEach(ensureId); out.prints.forEach(ensureId);
+    return out;
+  }
+  function loadCache() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY) || localStorage.getItem(OLD_KEY);
+      var n = raw ? normalize(JSON.parse(raw)) : null;
+      if (n) DATA = n;
+    } catch (e) {}
+  }
+  loadCache();
+  function notifyAll() { localListeners.slice().forEach(function (f) { f(); }); }
+  window.addEventListener("storage", function (e) { if (e.key === STORE_KEY) { loadCache(); notifyAll(); } });
+
+  function snapshotText() { return JSON.stringify(DATA, null, 2); }
+  function setFileState(text) { $("#file-state").textContent = text; }
+  async function writeToFile(text) {
+    var w = await fileHandle.createWritable();
+    await w.write(text);
+    await w.close();
+  }
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); } catch (e) {}
+    if (fileHandle) {
+      var text = snapshotText();
+      writeChain = writeChain.then(function () { return writeToFile(text); }).catch(function () {
+        setFileState("Não foi possível gravar em " + (fileHandle ? fileHandle.name : "data.json") + ". Os dados continuam salvos no navegador.");
+      });
+    }
+  }
+
+  function docSnap(id, data) { return { id: id, exists: !!data, data: function () { return data ? clone(data) : undefined; } }; }
+  function listen(run) {
+    localListeners.push(run); setTimeout(run, 0);
+    return function () { var i = localListeners.indexOf(run); if (i >= 0) localListeners.splice(i, 1); };
+  }
+  function makeLocalDb() {
+    function mutate(fn) {
+      return new Promise(function (res, rej) {
+        try { fn(); persist(); notifyAll(); res(); } catch (e) { rej(e); }
+      });
+    }
+    function indexOf(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1; }
+    function docRef(coll, id) {
+      return {
+        id: id,
+        set: function (data) {
+          return mutate(function () {
+            if (coll === "settings") { DATA.settings = Object.assign({}, DATA.settings, clone(data)); return; }
+            var item = Object.assign({}, clone(data), { id: id }), list = DATA[coll], i = indexOf(list, id);
+            if (i >= 0) list[i] = item; else list.push(item);
+          });
+        },
+        delete: function () {
+          return mutate(function () { if (coll !== "settings") DATA[coll] = DATA[coll].filter(function (o) { return o.id !== id; }); });
+        },
+        onSnapshot: function (next) {
+          return listen(function () {
+            var item = coll === "settings" ? DATA.settings : DATA[coll][indexOf(DATA[coll], id)];
+            next(docSnap(id, item));
+          });
+        }
+      };
+    }
+    function query(coll, order, dir, lim) {
+      return {
+        orderBy: function (f, d) { return query(coll, f, d || "asc", lim); },
+        limit: function (n) { return query(coll, order, dir, n); },
+        doc: function (id) { return docRef(coll, id || newId()); },
+        add: function (data) { var ref = docRef(coll, newId()); return ref.set(data).then(function () { return ref; }); },
+        onSnapshot: function (next) {
+          return listen(function () {
+            var docs = DATA[coll].slice();
+            if (order) docs.sort(function (a, b) {
+              var x = a[order], y = b[order], c = x === y ? 0 : (x < y ? -1 : 1);
+              return dir === "desc" ? -c : c;
+            });
+            if (lim) docs = docs.slice(0, lim);
+            next({ docs: docs.map(function (o) { return docSnap(o.id, o); }) });
+          });
+        }
+      };
+    }
+    return {
+      collection: function (name) { return query(name, null, "asc", 0); },
+      doc: function (path) { var p = path.split("/"); return docRef(p[0], p[1]); }
+    };
+  }
+
+  // ---------- arquivo data.json no disco (Chrome/Edge no computador) ----------
+  function idb(mode, fn) {
+    return new Promise(function (res) {
+      try {
+        var r = indexedDB.open("custo3d-files", 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore("h"); };
+        r.onsuccess = function () {
+          try {
+            var tx = r.result.transaction("h", mode), out = fn(tx.objectStore("h"));
+            tx.oncomplete = function () { res(out && out.result); };
+            tx.onerror = tx.onabort = function () { res(null); };
+          } catch (e) { res(null); }
+        };
+        r.onerror = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+  }
+  function flash(text, ms) { setStatus(text); setTimeout(function () { setStatus(""); }, ms || 6000); }
+
+  async function readFileInto(handle) {
+    var text = (await (await handle.getFile()).text()).trim();
+    if (!text) { fileHandle = handle; persist(); return; }          // arquivo vazio: recebe os dados atuais
+    var n = null;
+    try { n = normalize(JSON.parse(text)); } catch (e) {}
+    if (!n) throw new Error("formato");
+    fileHandle = handle;
+    var fileEmpty = !n.filaments.length && !n.prints.length;
+    var localHas = DATA.filaments.length || DATA.prints.length;
+    if (fileEmpty && localHas) { persist(); }                         // arquivo sem registros: recebe os dados atuais
+    else { DATA = n; persist(); notifyAll(); }
+  }
+  function fileConnected(h) {
+    setFileState("Arquivo JSON conectado: " + h.name + ". Cada cadastro é gravado nele.");
+    $("#file-reconnect").hidden = true;
+  }
+  async function connect(create, existing) {
+    try {
+      var h = existing;
+      if (!h) {
+        if (create) h = await window.showSaveFilePicker({ suggestedName: "data.json", types: PICK });
+        else h = (await window.showOpenFilePicker({ types: PICK }))[0];
+      }
+      if ((await h.requestPermission({ mode: "readwrite" })) !== "granted") throw new Error("perm");
+      await readFileInto(h);
+      await idb("readwrite", function (s) { return s.put(h, "file"); });
+      fileConnected(h);
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      flash(e && e.message === "formato"
+        ? "Esse arquivo não tem o formato esperado (listas filaments e prints)."
+        : "Não foi possível conectar ao arquivo.");
+    }
+  }
+  $("#file-open").addEventListener("click", function () { connect(false); });
+  $("#file-new").addEventListener("click", function () { connect(true); });
+  $("#file-reconnect").addEventListener("click", function () { connect(false, pendingHandle); });
+
+  async function initFile() {
+    if (!FS) {
+      $("#file-open").hidden = true; $("#file-new").hidden = true;
+      setFileState("Os dados ficam salvos neste navegador. Use Baixar data.json para guardar uma cópia.");
+    } else {
+      var h = await idb("readonly", function (s) { return s.get("file"); });
+      if (h && h.getFile) {
+        var perm = "prompt";
+        try { perm = await h.queryPermission({ mode: "readwrite" }); } catch (e) {}
+        if (perm === "granted") {
+          try { await readFileInto(h); fileConnected(h); return; } catch (e) {}
+        }
+        pendingHandle = h;
+        $("#file-reconnect").hidden = false;
+        setFileState("O arquivo " + h.name + " precisa ser reconectado para voltar a gravar nele.");
+      }
+    }
+    // sem dados e sem arquivo: usa o data.json do projeto como ponto de partida
+    if (!DATA.filaments.length && !DATA.prints.length && /^https?:$/.test(location.protocol)) {
+      try {
+        var r = await fetch("data.json", { cache: "no-store" });
+        var n = r.ok ? normalize(await r.json()) : null;
+        if (n && (n.filaments.length || n.prints.length)) { DATA = n; notifyAll(); }
+      } catch (e) {}
+    }
+  }
+
+  // ---------- copia e importacao manual ----------
+  $("#bk-export").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([snapshotText()], { type: "application/json" }));
+    a.download = "data.json";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+  $("#bk-file").addEventListener("change", function () {
+    var input = this, f = input.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var n = null;
+      try { n = normalize(JSON.parse(r.result)); } catch (e) {}
+      if (!n) { flash("Arquivo inválido. Esperado: listas filaments e prints."); }
+      else { DATA = n; persist(); notifyAll(); flash("Arquivo importado.", 4000); }
+      input.value = "";
+    };
+    r.readAsText(f);
+  });
+
+  // ---------- init ----------
+  resetPrintForm(); resetFilForm();
+  renderFilSelect(); renderFilaments(); renderPrints(); updateRateLabel();
+
+  db = makeLocalDb();
+  startSubscriptions();
+  initFile();
+})();
+</script>
+</body>
+</html>
