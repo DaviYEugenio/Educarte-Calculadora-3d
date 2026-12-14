@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Custo de impressão 3D</title>
+<title>EducArte 3D | Gestão empresarial</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -165,6 +165,8 @@ td.act { white-space: nowrap; }
 
 @media (max-width: 480px) { .grid2.keep { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+#view-admin .panel{margin-bottom:16px} .fin-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.fin-controls label{flex:1;min-width:130px}.fin-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:16px 0}.fin-kpi{border:1px solid var(--line);background:var(--surface);padding:15px;border-radius:10px}.fin-kpi strong{display:block;font-size:1.35rem;margin-top:8px}.fin-forms{display:grid;grid-template-columns:1fr 1fr;gap:16px}.fin-forms label{display:block;margin:10px 0}.fin-scroll{overflow-x:auto}.fin-scroll table{width:100%;min-width:650px}.fin-bar{height:9px;border-radius:5px;background:#168b70;min-width:0}.fin-bar.out{background:#d97745}.fin-chart-row{display:grid;grid-template-columns:75px 1fr;gap:8px;margin:12px 0}.fin-chart-row small{display:block}.fin-track{background:var(--line);height:12px;border-radius:8px;overflow:hidden}.fin-track span{display:block;height:100%;background:#168b70}.fin-actions{display:flex;gap:10px;flex-wrap:wrap}.fin-parcel{display:block;margin:5px 0;white-space:nowrap}.fin-parcel input{width:auto!important}.fin-kpi small{color:var(--muted)}@media(max-width:650px){.fin-forms{grid-template-columns:1fr}.fin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fin-kpi strong{font-size:1.05rem}}
+
 </style>
 </head>
 <body>
@@ -176,16 +178,17 @@ td.act { white-space: nowrap; }
       <circle cx="17" cy="17" r="3" fill="currentColor"/>
     </svg>
     <div>
-      <h1>Custo de impressão 3D</h1>
-      <p>Filamento por grama mais energia por hora, para cada peça.</p>
+      <h1>EducArte 3D</h1>
+      <p>Gestão empresarial e calculadora de impressão 3D.</p>
     </div>
   </header>
 
   <div id="status" class="notice" hidden></div>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="tab-impressoes" aria-selected="true" aria-controls="view-impressoes" type="button">Impressões</button>
+    <button class="tab" role="tab" id="tab-impressoes" aria-selected="true" aria-controls="view-impressoes" type="button">Calculadora 3D</button>
     <button class="tab" role="tab" id="tab-filamentos" aria-selected="false" aria-controls="view-filamentos" type="button">Filamentos</button>
+    <button class="tab" role="tab" id="tab-admin" aria-selected="false" aria-controls="view-admin" type="button">Administração</button>
   </div>
 
   <!-- IMPRESSÕES -->
@@ -222,6 +225,7 @@ td.act { white-space: nowrap; }
           </div>
         </div>
 
+        <div class="field"><label><input type="checkbox" id="markup-on" style="width:auto"> Aplicar acréscimo ao custo (%)</label><input id="markup-pct" type="number" min="0" max="100000" step="0.01" value="30"></div>
         <dl class="calc" id="calc" aria-live="polite"></dl>
         <div class="rate">
           <span id="rate-label">Energia automática: R$ 0,20 por hora</span>
@@ -300,6 +304,18 @@ td.act { white-space: nowrap; }
       </div>
     </div>
   </section>
+<section id="view-admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+  <div class="panel fin-head"><h2>Visão financeira</h2><div class="fin-controls"><label>Período <input type="month" id="fin-month"></label><label>Exibição <select id="fin-scope"><option value="month">Mês selecionado</option><option value="all">Todo o histórico</option></select></label><button class="btn ghost" id="fin-csv">Exportar relatório CSV</button></div><p class="hint">Regime de caixa: somente valores recebidos e parcelas marcadas como pagas entram no saldo.</p></div>
+  <div id="fin-kpis" class="fin-kpis"></div>
+  <div class="panel"><h2>Meta mensal de entradas</h2><form id="fin-goal-form" class="fin-controls"><label>Meta (R$)<input id="fin-goal" type="number" min="0" step="0.01" required></label><button class="btn">Salvar meta</button></form><div id="fin-progress"></div></div>
+  <div class="panel"><h2>Entradas e saídas por mês</h2><div id="fin-chart"></div></div>
+  <div class="fin-forms">
+  <form class="panel" id="fin-exp-form"><h2>Cadastro de saída</h2><label>Produto / material<input name="description" required></label><label>Valor total (R$)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Forma de pagamento<input name="method" required placeholder="Ex.: Crédito Itaú"></label><label>Tipo<select name="type"><option value="cash">À vista</option><option value="installment">Parcelado</option></select></label><label>Quantidade de parcelas<input name="count" type="number" min="1" max="120" value="1" required></label><label>Data da primeira parcela / pagamento<input name="date" type="date" required></label><label>Parcelas já pagas<input name="paid" type="number" min="0" max="120" value="1" required></label><p id="fin-install-preview" class="hint"></p><button class="btn">Salvar saída</button><button type="button" class="btn ghost" id="fin-exp-cancel">Limpar / cancelar</button></form>
+  <form class="panel" id="fin-in-form"><h2>Cadastro de entrada</h2><label>Descrição<input name="description" required></label><label>Método de pagamento<input name="method" required placeholder="Pix, dinheiro, cartão..."></label><label>Valor recebido (R$)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Data do recebimento<input name="date" type="date" required></label><button class="btn">Salvar entrada</button><button type="button" class="btn ghost" id="fin-in-cancel">Limpar / cancelar</button></form></div>
+  <div class="panel"><h2>Relatório de entradas</h2><div id="fin-in-list" class="fin-scroll"></div></div>
+  <div class="panel"><h2>Relatório de saídas e parcelas</h2><p class="hint">Marque cada parcela quando for paga. As compras aparecem quando possuem parcelas no período escolhido.</p><div id="fin-exp-list" class="fin-scroll"></div></div>
+</section>
+
   <footer class="foot">
     <span id="file-state">Arquivo JSON: não conectado. Os dados ficam salvos neste navegador.</span>
     <button type="button" class="link" id="file-reconnect" hidden>Reconectar arquivo</button>
@@ -382,8 +398,8 @@ td.act { white-space: nowrap; }
   var busy = false;
 
   // ---------- tabs ----------
-  var views = { impressoes: $("#view-impressoes"), filamentos: $("#view-filamentos") };
-  var tabs = { impressoes: $("#tab-impressoes"), filamentos: $("#tab-filamentos") };
+  var views = { impressoes: $("#view-impressoes"), filamentos: $("#view-filamentos"), admin: $("#view-admin") };
+  var tabs = { impressoes: $("#tab-impressoes"), filamentos: $("#tab-filamentos"), admin: $("#tab-admin") };
   function showTab(name) {
     if (!views[name]) name = "impressoes";
     Object.keys(views).forEach(function (k) {
@@ -440,6 +456,7 @@ td.act { white-space: nowrap; }
     var costE = t.hours * energyRate;
     dl.append(calcLine("Energia", fmtDur(t.h, t.m) + " × " + BRL.format(energyRate) + "/h", BRL.format(costE)));
     dl.append(calcLine("Custo total", "", BRL.format(costF + costE), "total"));
+    if ($("#markup-on").checked) { var pct = markupPct(); dl.append(calcLine("Acréscimo", pct + "%", BRL.format((costF+costE)*pct/100))); dl.append(calcLine("Preço sugerido", "", BRL.format((costF+costE)*(1+pct/100)), "total")); }
   }
   function updateRateLabel() {
     $("#rate-label").textContent = "Energia automática: " + BRL.format(energyRate) + " por hora";
@@ -526,6 +543,7 @@ td.act { white-space: nowrap; }
 
   function startEditPrint(p) {
     editingPrint = p.id; dateTouched = true;
+    $("#markup-on").checked = !!p.markupEnabled; $("#markup-pct").value = p.markupPct ?? 30;
     $("#p-product").value = p.product || ""; $("#p-client").value = p.client || "";
     var its = itemsOf(p), missing = false;
     $("#p-items").textContent = "";
@@ -577,7 +595,7 @@ td.act { white-space: nowrap; }
       items: list, grams: totalG, hours: t.h, minutes: t.m,
       energyRate: energyRate,
       costFilament: costF, costEnergy: costE, total: costF + costE,
-      date: date
+      date: date, markupEnabled: $("#markup-on").checked, markupPct: markupPct(), salePrice: (costF+costE)*(1+($("#markup-on").checked ? markupPct()/100 : 0))
     };
     busy = true; $("#p-submit").disabled = true;
     try {
@@ -758,7 +776,7 @@ td.act { white-space: nowrap; }
 
   // ---------- armazenamento em listas (data.json) ----------
   var STORE_KEY = "custo3d-v2", OLD_KEY = "custo3d-v1";
-  var DATA = { filaments: [], prints: [], settings: { energyRate: DEFAULT_RATE } };
+  var DATA = { filaments: [], prints: [], settings: { energyRate: DEFAULT_RATE }, finance: defaultFinance() };
   var localListeners = [];
   var fileHandle = null, pendingHandle = null, writeChain = Promise.resolve();
   var PICK = [{ description: "JSON", accept: { "application/json": [".json"] } }];
@@ -779,7 +797,7 @@ td.act { white-space: nowrap; }
     var set = d.settings && typeof d.settings === "object" ? d.settings : {};
     if (set.config && typeof set.config === "object") set = set.config;
     var rate = typeof set.energyRate === "number" && set.energyRate >= 0 ? set.energyRate : DEFAULT_RATE;
-    var out = { filaments: toArr(d.filaments), prints: toArr(d.prints), settings: { energyRate: rate } };
+    var out = { filaments: toArr(d.filaments), prints: toArr(d.prints), settings: { energyRate: rate, markupEnabled: !!set.markupEnabled, markupPct: Number.isFinite(set.markupPct) ? set.markupPct : 30 }, finance: d.finance && Array.isArray(d.finance.expenses) && Array.isArray(d.finance.income) ? d.finance : defaultFinance() };
     out.filaments.forEach(ensureId); out.prints.forEach(ensureId);
     return out;
   }
@@ -791,7 +809,7 @@ td.act { white-space: nowrap; }
     } catch (e) {}
   }
   loadCache();
-  function notifyAll() { localListeners.slice().forEach(function (f) { f(); }); }
+  function notifyAll() { localListeners.slice().forEach(function (f) { f(); }); renderFinance(); }
   window.addEventListener("storage", function (e) { if (e.key === STORE_KEY) { loadCache(); notifyAll(); } });
 
   function snapshotText() { return JSON.stringify(DATA, null, 2); }
@@ -895,8 +913,8 @@ td.act { white-space: nowrap; }
     try { n = normalize(JSON.parse(text)); } catch (e) {}
     if (!n) throw new Error("formato");
     fileHandle = handle;
-    var fileEmpty = !n.filaments.length && !n.prints.length;
-    var localHas = DATA.filaments.length || DATA.prints.length;
+    var fileEmpty = !n.filaments.length && !n.prints.length && !JSON.parse(text).finance;
+    var localHas = DATA.filaments.length || DATA.prints.length || DATA.finance.income.length || DATA.finance.expenses.length || DATA.finance.goal;
     if (fileEmpty && localHas) { persist(); }                         // arquivo sem registros: recebe os dados atuais
     else { DATA = n; persist(); notifyAll(); }
   }
@@ -944,7 +962,7 @@ td.act { white-space: nowrap; }
       }
     }
     // sem dados e sem arquivo: usa o data.json do projeto como ponto de partida
-    if (!DATA.filaments.length && !DATA.prints.length && /^https?:$/.test(location.protocol)) {
+    if (!localStorage.getItem(STORE_KEY) && !localStorage.getItem(OLD_KEY) && !DATA.filaments.length && !DATA.prints.length && /^https?:$/.test(location.protocol)) {
       try {
         var r = await fetch("data.json", { cache: "no-store" });
         var n = r.ok ? normalize(await r.json()) : null;
@@ -975,12 +993,36 @@ td.act { white-space: nowrap; }
     r.readAsText(f);
   });
 
+  function defaultFinance(){return {goal:0,income:[],expenses:[{id:'printer-p2s',description:'Impressora 3D BAMBU LAB P2S COMBO',amount:808400,method:'Crédito Itaú',type:'installment',count:10,date:'2026-12-01',payments:{0:'2026-12-01'}}]};}
+function markupPct(){return Math.max(0,Math.min(100000,Number($('#markup-pct').value)||0));}
+function monthAdd(date,i){var a=date.split('-').map(Number), d=new Date(a[0],a[1]-1+i,1), day=Math.min(a[2],new Date(d.getFullYear(),d.getMonth()+1,0).getDate());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');}
+function installments(e){return Array.from({length:e.count},(_,i)=>({i,date:monthAdd(e.date,i),amount:Math.floor(e.amount/e.count)+(i<e.amount%e.count?1:0),paid:e.payments?.[i]||''}));}
+function money(c){return BRL.format(c/100);}
+function finSave(){persist();notifyAll();}
+function finPeriod(){return $('#fin-scope').value==='all'?'':$('#fin-month').value;}
+function inPeriod(date,m){return !!date&&(!m||date.slice(0,7)===m);}
+function totals(m){var f=DATA.finance, inc=f.income.filter(x=>inPeriod(x.date,m)), paid=f.expenses.flatMap(e=>installments(e)).filter(x=>inPeriod(x.paid,m)), due=f.expenses.flatMap(e=>installments(e)).filter(x=>!x.paid&&inPeriod(x.date,m));return {income:inc.reduce((a,x)=>a+x.amount,0),expense:paid.reduce((a,x)=>a+x.amount,0),due:due.reduce((a,x)=>a+x.amount,0),n:inc.length,np:paid.length};}
+function renderFinance(){if(!$('#fin-month').value)return;var f=DATA.finance,m=finPeriod(),t=totals(m),all=totals(''),printer=f.expenses.find(x=>x.id==='printer-p2s'),remaining=printer?installments(printer).filter(x=>!x.paid).reduce((a,x)=>a+x.amount,0):0;var k=$('#fin-kpis');k.replaceChildren();[['Entradas recebidas',t.income,t.n+' recebimentos'],['Despesas pagas',t.expense,t.np+' pagamentos'],['Saldo do período',t.income-t.expense,'Entradas − saídas'],['Parcelas em aberto',t.due,'Vencimentos no período'],['Caixa acumulado',all.income-all.expense,'Todos os pagamentos'],['Caixa após quitar impressora',all.income-all.expense-remaining,'Deduz apenas o saldo devedor'],['Saldo devedor da impressora',remaining,'Parcelas não pagas']].forEach(x=>k.append(el('div',{class:'fin-kpi'},el('small',{text:x[0]}),el('strong',{text:money(x[1])}),el('small',{text:x[2]}))));
+var mt=totals($('#fin-month').value),goal=f.goal||0,pct=goal?mt.income/goal*100:0;$('#fin-goal').value=goal/100;$('#fin-progress').replaceChildren(el('p',{text:goal?money(mt.income)+' de '+money(goal)+' · '+pct.toFixed(1)+'% · Falta '+money(Math.max(0,goal-mt.income)):'Cadastre uma meta mensal.'}),el('div',{class:'fin-track'},el('span',{style:'width:'+Math.min(100,pct)+'%'})));
+var months=Array.from({length:6},(_,i)=>monthAdd($('#fin-month').value+'-01',i-5).slice(0,7)), vals=months.map(totals),max=Math.max(1,...vals.flatMap(x=>[x.income,x.expense]));$('#fin-chart').replaceChildren(...months.map((v,i)=>el('div',{class:'fin-chart-row'},el('small',{text:v}),el('div',{},el('small',{text:'Entradas '+money(vals[i].income)}),el('div',{class:'fin-bar',style:'width:'+vals[i].income/max*100+'%'}),el('small',{text:'Saídas '+money(vals[i].expense)}),el('div',{class:'fin-bar out',style:'width:'+vals[i].expense/max*100+'%'})))));
+var table=(headers,rows)=>el('table',{},el('thead',{},el('tr',{},headers.map(h=>el('th',{text:h})))),el('tbody',{},rows));var actions=(kind,x)=>el('div',{class:'fin-actions'},el('button',{class:'link',text:'Editar',onclick:()=>editFinance(kind,x)}),delButton(()=>{f[kind]=f[kind].filter(y=>y.id!==x.id);finSave();}));var cell=x=>el('td',{},x);
+$('#fin-in-list').replaceChildren(table(['Data','Descrição','Pagamento','Valor','Ações'],f.income.filter(x=>inPeriod(x.date,m)).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>el('tr',{},[x.date,x.description,x.method,money(x.amount),actions('income',x)].map(cell)))));
+$('#fin-exp-list').replaceChildren(table(['Produto','Pagamento','Total contratado','Parcelas / pagamentos','Ações'],f.expenses.filter(e=>installments(e).some(x=>inPeriod(x.date,m)||inPeriod(x.paid,m))).map(e=>el('tr',{},[e.description,e.method+' · '+(e.count===1?'À vista':e.count+'x'),money(e.amount),el('div',{},installments(e).map(x=>{var cb=el('input',{type:'checkbox',checked:!!x.paid});cb.onchange=()=>{if(cb.checked){var d=prompt('Data efetiva do pagamento (AAAA-MM-DD)',x.date<=todayStr()?x.date:todayStr());if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d)||isNaN(Date.parse(d))||d>todayStr()){cb.checked=false;return;}e.payments[x.i]=d;}else delete e.payments[x.i];finSave();};return el('label',{class:'fin-parcel'},cb,' '+(x.i+1)+'/'+e.count+' · '+x.date+' · '+money(x.amount)+(x.paid?' · Pago '+x.paid:''));})),actions('expenses',e)].map(cell)))));}
+var finEditing={expenses:null,income:null};
+function finForm(kind){return $(kind==='expenses'?'#fin-exp-form':'#fin-in-form');}
+function resetFinance(kind){var form=finForm(kind);form.reset();form.elements.date.value=todayStr();finEditing[kind]=null;if(kind==='expenses')previewInstall();}
+function editFinance(kind,x){var form=finForm(kind);finEditing[kind]=x.id;['description','method','date'].forEach(k=>form.elements[k].value=x[k]);form.elements.amount.value=x.amount/100;if(kind==='expenses'){form.elements.type.value=x.type;form.elements.count.value=x.count;form.elements.paid.value=Object.keys(x.payments).length;previewInstall();}form.scrollIntoView({behavior:'smooth'});}
+function previewInstall(){var f=finForm('expenses'),n=f.elements.type.value==='cash'?1:Math.max(1,Number(f.elements.count.value)||1);f.elements.count.disabled=f.elements.type.value==='cash';f.elements.paid.max=n;$('#fin-install-preview').textContent=n+' × aproximadamente '+BRL.format((Number(f.elements.amount.value)||0)/n);}
+function initFinance(){ $('#fin-month').value=todayStr().slice(0,7);$('#markup-on').checked=!!DATA.settings.markupEnabled;$('#markup-pct').value=DATA.settings.markupPct??30;updateCalc();['#markup-on','#markup-pct'].forEach(id=>$(id).addEventListener('input',()=>{DATA.settings.markupEnabled=$('#markup-on').checked;DATA.settings.markupPct=markupPct();persist();updateCalc();}));['#fin-month','#fin-scope'].forEach(id=>$(id).addEventListener('change',renderFinance));$('#fin-goal-form').onsubmit=e=>{e.preventDefault();DATA.finance.goal=Math.round(Number($('#fin-goal').value)*100);finSave();};
+['expenses','income'].forEach(kind=>{var form=finForm(kind);resetFinance(kind);form.onsubmit=ev=>{ev.preventDefault();var v=form.elements,old=DATA.finance[kind].find(x=>x.id===finEditing[kind]),x={id:old?.id||newId(),description:v.description.value.trim(),method:v.method.value.trim(),amount:Math.round(Number(v.amount.value)*100),date:v.date.value};if(!x.description||!x.method||x.amount<=0)return;if(kind==='income'&&x.date>todayStr()){alert('Informe uma data de recebimento até hoje.');return;}if(kind==='expenses'){x.type=v.type.value;x.count=x.type==='cash'?1:Number(v.count.value);var paid=Number(v.paid.value);if(paid>x.count||paid<0){alert('Quantidade de parcelas pagas inválida.');return;}x.payments={};if(old&&paid===Object.keys(old.payments).length){Object.keys(old.payments).filter(i=>Number(i)<x.count).forEach(i=>x.payments[i]=old.payments[i]);}else for(var i=0;i<paid;i++){var d=monthAdd(x.date,i);if(d>todayStr()){alert('Uma parcela paga não pode ter data futura.');return;}x.payments[i]=d;}}DATA.finance[kind]=DATA.finance[kind].filter(y=>y.id!==x.id).concat(x);resetFinance(kind);finSave();};});finForm('expenses').addEventListener('input',previewInstall);$('#fin-exp-cancel').onclick=()=>resetFinance('expenses');$('#fin-in-cancel').onclick=()=>resetFinance('income');$('#fin-csv').onclick=()=>{var m=finPeriod(),rows=[['Tipo','Descrição','Método','Data','Valor (R$)','Status']];DATA.finance.income.filter(x=>inPeriod(x.date,m)).forEach(x=>rows.push(['Entrada',x.description,x.method,x.date,(x.amount/100).toFixed(2).replace('.',','),'Recebido']));DATA.finance.expenses.forEach(e=>installments(e).filter(x=>inPeriod(x.paid||x.date,m)).forEach(x=>rows.push(['Saída',e.description,e.method,x.paid||x.date,(x.amount/100).toFixed(2).replace('.',','),x.paid?'Pago':'Em aberto'])));var csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(';')).join('\r\n');var a=el('a',{download:'educarte-financeiro-'+(m||'total')+'.csv',href:URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}))});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);};renderFinance();}
+
   // ---------- init ----------
   resetPrintForm(); resetFilForm();
   renderFilSelect(); renderFilaments(); renderPrints(); updateRateLabel();
 
   db = makeLocalDb();
   startSubscriptions();
+  initFinance();
   initFile();
 })();
 </script>
